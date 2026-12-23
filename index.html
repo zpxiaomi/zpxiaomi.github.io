@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="zh-Hans" href="zh.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What modelling my cat taught me about verifying AI agents · zpxiaomi</title>
+<meta name="description" content="How an anime portrait helped an AI agent spot a mistake in its own 3D model of my cat, and how we learned to check each revision.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#212c2a;--red:#a03c21;--line:#d5d3c8;--paper:#fbf9f3}
+body{margin:0 auto;width:min(92%,1060px);background:var(--paper);color:var(--ink);font:20px/1.65 Georgia,serif}
+header,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{font:15px system-ui;padding:24px 0;border-bottom:1px solid var(--ink)}
+header b{font-size:19px;letter-spacing:-.7px}header b::before{content:'✳';margin-right:10px;font-size:23px;color:var(--red)}
+a{color:inherit;text-underline-offset:4px}a:hover{color:var(--red)}
+.tag,.bar span,th{font:600 12px/1.5 Consolas,monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--red)}
+.tag{margin:56px 0 15px}
+h1,h2{font-weight:400;line-height:1.04;letter-spacing:-.043em;text-wrap:balance}
+h1{font-size:clamp(41px,6.1vw,76px);margin:0;max-width:1000px}
+h2{font-size:clamp(31px,4vw,44px);margin:52px 0 20px}
+.dek{font:clamp(17px,2vw,22px)/1.5 system-ui;color:#515e59;max-width:765px;margin:22px 0 38px}
+figure{margin:0 auto 42px}.pair,.strip{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+.pair div{position:relative}.pair img{aspect-ratio:1.18;object-fit:cover;object-position:center 25%}
+.pair b{position:absolute;left:14px;bottom:14px;background:var(--paper);padding:4px 10px;font:600 13px system-ui}
+img,video{width:100%;display:block}
+.bar{border-top:1px solid var(--line);padding:12px 0}
+button{font:500 14px system-ui;border:none;border-radius:20px;padding:7px 15px;background:transparent;color:inherit;cursor:pointer}
+button:hover{background:#e8e5da}
+figcaption,small{display:block;color:#54615c;font:14px/1.55 system-ui;margin:12px 0}
+section{max-width:685px;margin:0 auto}p{margin:0 0 1.1em}
+.strip{grid-template-columns:repeat(5,1fr);gap:4px}
+.wide{margin:35px auto;max-width:950px}
+table{width:100%;font:16px/1.45 system-ui;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:13px 5px}
+th:first-child,td:first-child{text-align:left}td:last-child{font-weight:bold}
+blockquote{font-size:1.4em;line-height:1.35;margin:32px 0;padding-left:22px;border-left:3px solid var(--red)}
+video{max-width:520px;margin:auto}footer{margin-top:62px;border-top:1px solid var(--ink);border-bottom:0}
+@media(max-width:630px){body{font-size:18px}header,footer{font-size:13px}.tag{margin-top:35px}.bar span{font-size:10px;letter-spacing:.03em}button{padding:7px 10px}.pair img{aspect-ratio:.86}.pair b{bottom:6px;left:6px;font-size:11px}.strip{gap:2px}table{font-size:14px}td{padding:12px 3px}}
+.stages{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px 10px}
+.stages a{grid-column:span 3;font:600 clamp(14px,1.55vw,16px)/1.35 system-ui;text-decoration:none}
+.stages a:nth-child(-n+3){grid-column:span 4}
+.stages img{aspect-ratio:1;object-fit:cover;margin-bottom:9px}
+.stages b{font:600 14px Consolas,monospace;color:var(--red);margin-right:8px}
+.stages a:is(:hover,:focus-visible) img{outline:2px solid var(--red)}
+@media(max-width:870px){.stages b{display:block;margin-bottom:3px}}
+@media(max-width:680px){.stages{gap:16px 6px}.stages a{grid-column:span 6;font-size:13px}.stages img{margin-bottom:6px}.bar{flex-wrap:wrap}}
+article{counter-reset:chapter}
+h2{counter-increment:chapter;scroll-margin-top:24px}
+h2::before{content:counter(chapter,decimal-leading-zero) '  /  06';display:block;font:600 13px Consolas,monospace;letter-spacing:.1em;color:var(--red);margin-bottom:14px}
+h3{font-size:26px;line-height:1.2;margin:34px 0 14px}
+.flow{padding:21px;background:#f1eee5;margin:28px 0;font:15px/1.45 system-ui}
+.flow strong{display:block;color:var(--red);margin-bottom:14px}
+.flow ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:0;padding:0;list-style:none}
+.flow li{position:relative;display:grid;place-items:center;background:var(--paper);border:1px solid #d5cdbd;text-align:center;padding:12px 6px}
+.flow li:not(:last-child)::after{content:'→';position:absolute;left:100%;width:24px;color:var(--red)}
+.flow li:nth-child(3):not(:last-child)::after{content:'↓';top:100%;left:calc(50% - 12px)}
+.flow li:nth-child(4){grid-area:2/3}
+.flow li:nth-child(5){grid-area:2/2}
+.flow li:nth-child(6){grid-area:2/1}
+.flow li:nth-child(4)::after,.flow li:nth-child(5)::after{content:'←';left:auto;right:100%}
+.flow figcaption{margin-bottom:0}
+.improved{background:#e5eee8}.improved strong,.improved li::after{color:#235548!important}
+.improved li{border-color:#b9c9bf}
+@media(max-width:540px){.flow ol{display:flex;flex-direction:column}.flow li:not(:last-child)::after{content:'↓';top:100%;left:calc(50% - 12px)}}
+.comparison{display:grid;grid-template-columns: minmax(0, 47fr) minmax(0, 53fr);align-items:center;gap:clamp(18px,3vw,34px);border-block:1px solid var(--line);padding:24px 0;margin:30px 0}
+.comparison video{aspect-ratio:9/16;height:auto;max-width:304px;border-radius:5px;background:#eeeae4}
+.comparison figcaption{margin:0;color:var(--ink);font:18px/1.5 Georgia,serif}
+.comparison h3{margin:10px 0 16px;letter-spacing:-.025em}
+.comparison .tag{margin:0}
+.comparison .source{font:14px/1.5 system-ui;color:#515e59}
+.comparison button{display:block;color:white;background:var(--ink);margin:18px 0;padding:10px 16px}
+.comparison button:hover{background:#36514a}
+.comparison button[hidden]{display:none}
+@media(max-width:600px){.comparison{grid-template-columns:1fr}.comparison video{max-width:min(100%,34vh)}.comparison h3{margin:6px 0 10px}}
+.portrait-study{width:min(92vw,1060px);position:relative;left:50%;transform:translateX(-50%);margin:30px 0}
+.portrait-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px}
+.portrait-row a{font:600 14px/1.4 system-ui;text-decoration:none}
+.portrait-row span{display:block;aspect-ratio:1;overflow:hidden;margin-bottom:8px}
+.portrait-row a:hover span,.portrait-row a:focus-visible span{outline:2px solid var(--red)}
+.portrait-row b{color:var(--red);margin-right:5px;font:600 14px Consolas,monospace}
+.portrait-row .illustration{transform:scale(1.54);transform-origin:50% 0}
+.portrait-study figcaption{max-width:685px;margin:16px auto 0}
+.exchange{border-block:1px solid var(--line);margin:24px 0;font:15px/1.5 system-ui}
+.exchange summary{padding:14px 0;color:var(--red);cursor:pointer;font-weight:600}
+.exchange img{height:auto;margin-bottom:16px}
+@media(max-width:760px){.portrait-row{grid-template-columns:repeat(2,minmax(0,1fr))}.portrait-row a{font-size:13px}}
+.languages{display:flex;align-items:center;gap:12px;font:500 14px/1.6 system-ui}
+.languages [aria-current]{color:var(--red);font-weight:700}
+.languages a{padding:5px 0}
+header,footer{flex-wrap:wrap}
+header .languages{margin-left:auto;border-right:1px solid var(--line);padding-right:18px;margin-right:6px}
+@media(max-width:500px){header,footer,.languages{gap:8px;font-size:13px}header b{font-size:16px}header b::before{font-size:18px;margin-right:5px}header .languages{padding-right:8px;margin-right:0}}
+</style>
+<header id="top"><b>zpxiaomi</b><nav class="languages" aria-label="Language"><span lang="en" aria-current="page">English</span><a lang="zh-Hans" hreflang="zh-Hans" href="zh.html">简体中文</a></nav><a href="https://github.com/zpxiaomi">GitHub ↗</a></header>
+<main><article>
+<div class="tag">Field note 01 &nbsp; / &nbsp; Agent verification</div>
+<h1>What modelling my cat taught me about verifying AI agents</h1>
+<p class="dek">I asked an AI agent why a drawing looked more like my cat than its 3D model did. The agent spotted a proportion I’d missed. Keeping that likeness through the next dozen revisions proved harder.</p>
+<figure id="milestones">
+<div class="bar"><span>Lino in seven versions</span></div>
+<div class="stages">
+<a href="lino/v1-front.webp"><img src="lino/v1-front.webp" alt="V1, front view"><b>V1</b>First attempt</a>
+<a href="lino/v3-front.webp"><img src="lino/v3-front.webp" alt="V3, front view"><b>V3</b>Before the drawing</a>
+<a href="lino/v4-front.webp"><img src="lino/v4-front.webp" alt="V4, front view"><b>V4</b>After the drawing</a>
+<a href="lino/v10-front.webp"><img src="lino/v10-front.webp" alt="V10, front view"><b>V10</b>The version I kept</a>
+<a href="lino/v11-front.webp"><img src="lino/v11-front.webp" alt="V11, front view"><b>V11</b>Why I rolled back</a>
+<a href="lino/v15-front.webp"><img src="lino/v15-front.webp" alt="V15, front view"><b>V15</b>Five reference views</a>
+<a href="lino/v16-front.webp"><img src="lino/v16-front.webp" alt="V16, front view"><b>V16</b>After the depth check</a>
+</div>
+<figcaption>Compare V3 and V4. After I showed the agent an anime portrait of Lino, it moved his nose closer to his eyes. That’s when I first recognised him. Select any render to see it full size.</figcaption>
+</figure>
+<section>
+<h2 id="challenge">Could a frontier model get Lino right in one shot?</h2>
+<p>Mine didn’t. I’d seen AI models build convincing 3D cities, cars and aircraft. Yet here I was, sending a single cat back for another round of work.</p>
+<p>A familiar face is an unforgiving test, human or feline. I could look straight past a misplaced window in a city scene. Give the corners of Lino’s mouth a little too much lift and I immediately wonder why my British Shorthair is smiling at me.</p>
+<p>Could I give an agent the brief once, let it work and use the result without having to steer it again? A comparison I came across on X captures why that’s still a tall order.</p>
+<figure class="comparison">
+<video id="tabby" controls playsinline muted preload="metadata" width="1080" height="1920" poster="lino/comparison-poster.webp" src="lino/comparison.mp4" aria-label="Three 3D reconstructions of the same seated tabby, shown in stacked panels" aria-describedby="tabby-description"></video>
+<figcaption>
+<div class="tag">Video &nbsp; / &nbsp; 21 seconds</div>
+<h3>One tabby, three results</h3>
+<p id="tabby-description">Watch the last five seconds. The tabby in the reference photo is sitting down. Two of the three cats are standing. Even head-on, the spacing of the eyes and the shape of the muzzle give them very different expressions.</p>
+<p>To my eye, the top result, labelled Astra, comes closest. I’d recognise that cat from the front. I’m less convinced as the head turns.</p>
+<button id="watch-final" type="button" aria-controls="tabby" hidden>▶ &nbsp;Play the last 5 seconds</button>
+<div class="source">Video by <a href="https://x.com/Lumesssss/status/2130421958408044773">@Lumesssss on X ↗</a>. The creator describes giving all three models the same brief. The number of attempts is unknown.</div>
+</figcaption>
+</figure>
+<p>I thought I had an advantage. I had a camera roll full of Lino looking up at me, lounging around and meowing. If one photo left room for guesswork, surely all those photos and videos would fill in the gaps.</p>
+<p>I wanted a rigged model I could use in a game or a virtual pet app. My agent built it in Blender, and I could rotate it in Three.js, click to pet him and watch his eyes close.</p>
+<p>One look at V1 was enough to tell me we’d need another attempt. <strong>How would the agent know whether the next version was any better?</strong></p>
+</section>
+<section>
+<h2 id="feedback">Why did the drawing look more like Lino?</h2>
+<p>Honestly, I thought V1 was ugly. The eyes were huge and set too far apart. With that little smile, he looked blankly cheerful. I couldn’t see anything of Lino in that face.</p>
+<p>I sent more photos and asked the agent to work on the details. By V3, the eyes were closer together and the fur looked much better. Then I pulled up an anime-style portrait of Lino. The drawing simplified almost everything about him, yet I recognised him instantly.</p>
+<p>I sent the drawing to the agent. Here’s the gist of what I asked.</p>
+<blockquote>Why does this simplified drawing look so much more like Lino than your 3D model? Can you work out what you missed and fix the face?</blockquote>
+<figure class="portrait-study">
+<div class="portrait-row">
+<a href="lino/v1-front.webp"><span><img src="lino/v1-front.webp" alt="The first render has very large, widely spaced eyes and a tiny smiling mouth"></span><b>V1</b> First attempt</a>
+<a href="lino/v3-front.webp"><span><img src="lino/v3-front.webp" alt="The last render before the illustration, with closer eyes and a low nose"></span><b>V3</b> Before the portrait</a>
+<a href="lino/lino-anime.jpg"><span><img class="illustration" src="lino/lino-anime.jpg" alt="Face detail from the anime portrait of Lino. Open the full illustration of him sitting with his tail around his paws."></span><b>Reference</b> Anime Lino</a>
+<a href="lino/v4-front.webp"><span><img src="lino/v4-front.webp" alt="The revised render has a higher nose, more distinct whisker pads and brighter eyes"></span><b>V4</b> After the portrait</a>
+</div>
+<figcaption>Look at the distance from the eyes to the pink nose in V3, the drawing and V4. The three Blender renders use the same camera. Select the illustration to see the full portrait.</figcaption>
+</figure>
+<p>I’d been looking at how far apart the eyes were. <strong>The agent used that distance as a ruler.</strong></p>
+<p>It estimated that the vertical gap from the eyes to the nose was about <strong>62%</strong> of the distance between the eyes in its previous render. In the drawing, it was about <strong>38%</strong>. That shorter gap also looked familiar in a low-angle photo of Lino. The angle affects the numbers, but the comparison gave the agent a good reason to try moving the nose up.</p>
+<details class="exchange">
+<summary>Read the original exchange about Lino’s proportions</summary>
+<a href="lino/anime-exchange.png"><img src="lino/anime-exchange.png" width="791" height="783" loading="lazy" alt="The original chat. I ask why the drawing looks more like Lino. The agent estimates the two ratios, raises the nose and checks the side view and closed-eye pose. Open the full-size screenshot."></a>
+</details>
+<p>In V4, the agent brought the nose up, gave the whisker pads more shape and put a brighter catchlight in each eye. There he was. I could finally imagine an animated version of my cat following me around the house.</p>
+<p>That was our first breakthrough. I knew which face felt like Lino long before I could explain why. By showing the agent the drawing and asking it to explain my preference, I’d given it a way to critique its own work. It figured out which proportion to check. I could judge whether the change worked.</p>
+<h3>How I lost the expression again</h3>
+<p>That face became the starting point for the changes through V10. We worked on the coat and the fullness of the cheeks while keeping the soft, wide-eyed expression I liked.</p>
+<p>Then I got more specific. I wanted clearer blue irises and a less smiley mouth. V11 gave me both, yet to my eye he looked stern. I rolled back to V10.</p>
+<figure><div class="pair">
+<div><img src="lino/v10-front.webp" alt="V10 with wide dark pupils and a curved mouth"><b>V10</b></div>
+<div><img src="lino/v11-front.webp" alt="V11 with more blue iris visible and a flatter mouth"><b>V11</b></div>
+</div><figcaption>The rollback. I could tick off individual requests on the right, but I recognised Lino more readily on the left.</figcaption></figure>
+</section>
+<section>
+<h2 id="judge">Would another model do better?</h2>
+<p>I’d also asked Gemini to review the model. In an <em>LLM-as-judge</em> workflow, a second model evaluates the first agent’s output. I hoped an independent pair of eyes would catch things I struggled to describe.</p>
+<p>There was a catch. A reviewer could spot that Lino’s eyes looked almost black indoors and suggest showing more blue. How much more? How would the agent know when it had traded away the softness of his expression? I had given it a direction to move in and no clear stopping point.</p>
+<p>My wife and I were looking at two renders. She recognised Lino in the one with the fuller coat. I thought the other one got the underlying shape right. We were looking at different layers of the same cat.</p>
+<p>That distinction mattered. Narrowing the skull and trimming the fur can both make a face look slimmer from the front. Turn the head and the two changes look quite different. A single portrait left the agent plenty of ways to satisfy my instructions and still lose the resemblance.</p>
+<p>I couldn’t separate the effect of Gemini’s review from my own instructions or the agent’s implementation. What I could see was that another written critique still left the agent guessing which feature to change and which one to protect.</p>
+<h3 id="opus">This time I asked Claude to build the face</h3>
+<p>I thought Claude Opus 5.6 might be stronger at 3D modelling, so I gave it a shot at the same face. I supplied plenty of photos and video of Lino. Opus produced V12 and then a draft of V13.</p>
+<figure class="portrait-study">
+<a href="lino/opus-comparison.png"><img src="lino/opus-comparison.png" width="1316" height="920" style="height:auto" loading="lazy" alt="Two photos of Lino, one looking down and one facing the camera in a yellow flower collar, beside an angled view of V13. Below them are front views of V11, V12 and V13."></a>
+<figcaption>My comparison at the time. The bottom row goes from V11 on the left to the two Opus attempts. V12 was the active model when I took this screenshot. V13 stayed a draft. <a href="lino/v13-draft.png">See V13 up close from two angles</a>.</figcaption>
+</figure>
+<p>To my eye, we were getting further away. In V12 the eyes dominated the face. In V13 the pupils filled almost the entire iris, and the mouth had become a thin, downturned line. I still preferred V10.</p>
+<p>Look at the two real photos above. How wide are Lino’s eyes? In one he’s looking down and barely has them open. In the other he’s staring straight at me. I know him well enough to recognise both expressions. Which one was I asking the agent to reproduce?</p>
+<p>I’d taken the pictures at different times, from different heights and distances. Some were blurry. In others Lino was too far away to see the edge of an eyelid. My suspicion is that I’d made the agent’s job harder. It had to work out how much of each difference came from Lino’s face, his expression or the camera. Switching models left that puzzle intact.</p>
+</section>
+<section>
+<h2 id="verification">What was missing from my camera roll?</h2>
+<p>Before sending another batch, I asked the agent a question I wish I’d asked much earlier.</p>
+<blockquote>What kind of photo or video would help you improve Lino’s face?</blockquote>
+<p>It wanted a clear, straight-on portrait at eye level, plus views of the same cat from either side. Ideally, his expression would stay the same as the camera moved.</p>
+<p>Try explaining that to a cat. I could get down to Lino’s eye level. Getting him to hold the same pose while I walked around him was another matter.</p>
+<p>I asked the agent to generate an example of what it meant by “straight on, at eye level”. When I saw the example, I had the same reaction I’d had to the anime drawing. There was Lino.</p>
+<p>Then it occurred to me. <strong>What if we used the example itself?</strong> I asked the agent to use an image generation model to make the other views and show me the whole set before touching the 3D model again.</p>
+<h3 id="synthetic-data">Five portraits became my synthetic dataset</h3>
+<p>I had two questions as I looked across the row. Did I recognise Lino in each portrait? And did they all look like the same cat turning his head? A beautiful front view would be little help if the muzzle suddenly grew longer as he turned.</p>
+<figure class="wide"><div class="strip">
+<img src="lino/04-left90.webp" alt="Generated left profile"><img src="lino/02-left45.webp" alt="Generated left three-quarter view"><img src="lino/01-front.webp" alt="Generated front portrait"><img src="lino/03-right45.webp" alt="Generated right three-quarter view"><img src="lino/05-right90.webp" alt="Generated right profile">
+</div><figcaption>The five generated views I approved. Follow the line from Lino’s eyes to the tip of his nose as he turns.</figcaption></figure>
+<p>That was the surprising part. For checking the next edit, these five pictures were more useful to me than a camera roll full of the real Lino. I’d already picked the expression I wanted. The agent could compare each new render directly with the corresponding portrait, without having to decide all over again whether to aim for sleepy Lino or wide-awake Lino.</p>
+<p>I was using <strong>synthetic data for verification</strong>. The real photos and videos still helped me judge the likeness. An image model could invent a perfectly consistent profile, so I kept the portraits as a visual target and took measurements on the 3D models themselves.</p>
+<h3>Making the V4 breakthrough repeatable</h3>
+<figure class="flow">
+<strong>Earlier workflow · One edit at a time</strong>
+<ol><li>Generate a model</li><li>Review the render</li><li>Describe changes</li></ol>
+<figcaption>↺ Regenerate from the latest critique. I had to spot any lost resemblance after the edit.</figcaption>
+</figure>
+<figure class="flow improved">
+<strong>Revised workflow · A repeatable visual check</strong>
+<ol><li>Generate a model</li><li>Render fixed views</li><li>Compare with approved portraits</li><li>Measure the suspected defect</li><li>Correct the mesh</li><li>Re-render and test the rig</li></ol>
+<figcaption>↺ I reviewed the generated portraits before the first comparison. After each edit, I judged the result against the earlier version and decided whether to keep it.</figcaption>
+</figure>
+<p>The generated portraits only approximated the camera angles. For the Blender renders, we held the camera, lighting and pose constant between versions. That let us see exactly what each edit changed.</p>
+</section>
+<section>
+<h2 id="evidence">The evidence beside the eye</h2>
+<p>For each angle, the agent put the earlier render, the corresponding reference and the new render side by side. I could finally point to a particular failure. In version 15, Lino’s expression looked vacant to me, and the middle of his face seemed to sink into his cheeks.</p>
+<p>Those were two separate problems. The first was a judgement about expression. The second suggested a testable question. Had the surface around his eyes actually moved backwards?</p>
+<p>The agent held the head in its neutral pose, set cheek fullness to 70% and cast parallel rays from in front of the face into the head mesh. At each fixed horizontal position and height, it recorded where the ray first hit the skin. That let us compare the same locations across versions without the fur obscuring the surface.</p>
+<figure>
+<table aria-label="Forward position of the skin in model millimetres">
+<thead><tr><th>Sample point</th><th>V10</th><th>V15</th><th>V16</th></tr></thead>
+<tbody><tr><td>Beside the outer eye</td><td>302</td><td>288</td><td>299</td></tr>
+<tr><td>Below the eye</td><td>308</td><td>299</td><td>313</td></tr></tbody>
+</table>
+<figcaption>Forward position in model millimetres, rounded. Larger values are closer to the camera. The two samples are at Blender (X, Z) coordinates (60, 290) and (40, 265) mm. These are measurements of the digital models.</figcaption>
+</figure>
+<p>Beside the outer eye, the surface had moved back <strong>14 mm</strong>. A little farther out towards the ear, the cheek now projected in front of it. That explained the fold I could see at an angle.</p>
+<figure><div class="pair">
+<div><img src="lino/v15-turn.webp" alt="V15 in three-quarter view"><b>V15</b></div>
+<div><img src="lino/v16-turn.webp" alt="V16 in three-quarter view"><b>V16</b></div>
+</div><figcaption>Same camera, lighting and cheek setting. Follow the curve from the lower eyelid towards the muzzle.</figcaption></figure>
+<p>The agent reshaped the transition from the eye socket into the cheek and moved the whisker roots and fur with the skin. Version 16 recovered 11 mm at the first point. At the second, it went 5 mm beyond version 10. I kept that change because I preferred the new contour when I rotated the head. Matching the old numbers exactly would have been the wrong goal.</p>
+<h3>What the numbers couldn’t tell me</h3>
+<p>A depth measurement couldn’t tell me whether Lino looked curious. For that, the agent enlarged the pupils while keeping a ring of blue visible, adjusted the catchlights and changed the timing of the idle animation. One ear turns, his gaze follows, and then his head tilts.</p>
+<figure><video controls loop muted playsinline preload="none" poster="lino/v16-front.webp" src="lino/idle.mp4" aria-label="Lino turns his ear, tilts his head and blinks"></video>
+<figcaption>Four seconds of the revised idle animation, rendered in Blender. I still see a seam between the head and neck in profile.</figcaption></figure>
+<p>I preferred the result. That was my call. Other questions had clearer pass conditions. Did the rig still have the same 35 bones? Did the nine other animations stay unchanged? Did the mouth intersect itself as it opened?</p>
+<p>The automated checks covered 1,213 frames across ten animations for each of the full and lightweight models. They checked loop boundaries and ground clearance, with separate mouth checks on three frames of the meow. They also caught an unintended shading change outside the neck while we were working on the fur. We fixed the export and ran the checks again.</p>
+</section>
+<section>
+<h2 id="beyond">Beyond the cat</h2>
+<p>Boris Cherny, the creator of Claude Code, <a href="https://x.com/bcherny/status/2007179861115511237">estimated that giving Claude a way to verify its own work</a> could double or triple the quality of the final result.</p>
+<p>I couldn’t tell you what “twice as much like Lino” would mean. But once the agent could check its work, it could take “his face looks sunken”, find the 14 mm shift beside the eye and measure how much the next edit recovered.</p>
+<p>There’s a version of my camera roll problem in software engineering. You can have years of code on GitHub and still be missing the one test that shows whether a particular bug is fixed.</p>
+<p>When the researchers behind <a href="https://arxiv.org/pdf/2504.07164#page=3">R2E-Gym</a> found a fix with no accompanying test, they generated tests and checked them against both versions of the code. A useful test had to fail before the fix and pass afterwards. That turned a real code change into a task a coding agent could practise.</p>
+<p>In the <a href="https://arxiv.org/abs/2505.03335">Absolute Zero</a> reinforcement learning study, a model proposed its own programming tasks and tried to solve them. Running code let the researchers check both the proposed tasks and the answers. Those checks supplied a training signal.</p>
+<p>Those researchers used synthetic data to train models. I used it to evaluate a 3D model, and I had to supply the first check myself. If I’d approved five consistent pictures of the wrong cat, the agent could have improved on every comparison and ended up further from Lino.</p>
+<p>Next time I’m tempted to send an agent more context, I’ll start with the question that helped me get past V13.</p>
+<blockquote>What are you still guessing about, and what would help you check that guess?</blockquote>
+<h3>What I’d build into an agent platform</h3>
+<p><strong>A way to review generated references.</strong> Let the agent propose a missing example or test. Before it can use that example to judge its own work, show me how it was checked. For a bug fix, I’d want to see the test fail on the old code. For Lino, I wanted to see all five portraits together.</p>
+<p><strong>A baseline it can recover.</strong> Save the last accepted result, the inputs and the settings used to evaluate it. V10 was valuable because we could bring it back, render it again and measure it alongside later versions.</p>
+<p><strong>A check that helps locate the failure.</strong> A low resemblance score would have told me what I already knew. The two depth samples told the agent where to investigate. I’d want a failed check to return the smallest useful piece of evidence, such as a mismatched field, a failing input or a pair of aligned renders.</p>
+<p><strong>A decision about what happens next.</strong> A broken animation loop should block the edit. A local geometry discrepancy can justify another attempt. A trade-off between a more accurate eye colour and a familiar expression deserves a side-by-side review by the person who knows the cat.</p>
+<p>Consider an agent migrating a reporting pipeline. I’d give it a fixed input snapshot and the last accepted report. If the total matched but one region lost half its sales, I’d want the checker to return the affected region and a few missing transaction IDs. The agent could then inspect the join that dropped those records. If the discrepancy came from a change in how the business defines a region, I’d bring that decision back to the report owner.</p>
+<h3>How I’d test the idea</h3>
+<p>My working hypothesis is that concrete, observable checks help agents correct their own mistakes. This project gave me a reason to test it. I changed the references, geometry and animation together, so I can’t isolate the effect of verification alone.</p>
+<p>I’d start three runs from the same 3D model with the same written feedback. One would get the feedback alone. The other two would also get the same rendering and measurement tools. I’d give one five real photos, chosen to match the angles as closely as possible, and the other the five approved synthetic portraits.</p>
+<p>Then I’d render all three results from an angle none of the runs had seen. I’d ask people who know Lino to pick the closest likeness without seeing the version labels. I’m particularly curious whether five carefully chosen real photos would work just as well.</p>
+<p>That’s the question I want to keep exploring here. When does a better way to check the work help an agent correct its own mistakes?</p>
+</section></article></main>
+<footer><span>zpxiaomi &nbsp; / &nbsp; Field notes</span><nav class="languages" aria-label="Language"><span lang="en" aria-current="page">English</span><a lang="zh-Hans" hreflang="zh-Hans" href="zh.html">简体中文</a></nav><a href="#top">Back to top ↑</a></footer>
+<script>
+const tabby=document.getElementById('tabby');
+const watchFinal=document.getElementById('watch-final');
+watchFinal.hidden=false;
+watchFinal.onclick=()=>{
+  tabby.currentTime=16;
+  tabby.play().catch(()=>tabby.focus());
+};
+</script>
+</html>

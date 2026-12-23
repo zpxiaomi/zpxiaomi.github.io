@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="zh-Hans" href="zh.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>给我家猫做 3D 模型时，我学会了让 AI 自己找错 · zpxiaomi</title>
+<meta name="description" content="从一张动漫画像到五张合成参考图，我和 AI 智能体改了十几个版本，才慢慢找回我家英短 Lino 的神情。">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#212c2a;--red:#a03c21;--line:#d5d3c8;--paper:#fbf9f3}
+body{margin:0 auto;width:min(92%,1060px);background:var(--paper);color:var(--ink);font:20px/1.65 Georgia,serif}
+header,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{font:15px system-ui;padding:24px 0;border-bottom:1px solid var(--ink)}
+header b{font-size:19px;letter-spacing:-.7px}header b::before{content:'✳';margin-right:10px;font-size:23px;color:var(--red)}
+a{color:inherit;text-underline-offset:4px}a:hover{color:var(--red)}
+.tag,.bar span,th{font:600 12px/1.5 Consolas,monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--red)}
+.tag{margin:56px 0 15px}
+h1,h2{font-weight:400;line-height:1.04;letter-spacing:-.043em;text-wrap:balance}
+h1{font-size:clamp(41px,6.1vw,76px);margin:0;max-width:1000px}
+h2{font-size:clamp(31px,4vw,44px);margin:52px 0 20px}
+.dek{font:clamp(17px,2vw,22px)/1.5 system-ui;color:#515e59;max-width:765px;margin:22px 0 38px}
+figure{margin:0 auto 42px}.pair,.strip{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+.pair div{position:relative}.pair img{aspect-ratio:1.18;object-fit:cover;object-position:center 25%}
+.pair b{position:absolute;left:14px;bottom:14px;background:var(--paper);padding:4px 10px;font:600 13px system-ui}
+img,video{width:100%;display:block}
+.bar{border-top:1px solid var(--line);padding:12px 0}
+button{font:500 14px system-ui;border:none;border-radius:20px;padding:7px 15px;background:transparent;color:inherit;cursor:pointer}
+button:hover{background:#e8e5da}
+figcaption,small{display:block;color:#54615c;font:14px/1.55 system-ui;margin:12px 0}
+section{max-width:685px;margin:0 auto}p{margin:0 0 1.1em}
+.strip{grid-template-columns:repeat(5,1fr);gap:4px}
+.wide{margin:35px auto;max-width:950px}
+table{width:100%;font:16px/1.45 system-ui;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:13px 5px}
+th:first-child,td:first-child{text-align:left}td:last-child{font-weight:bold}
+blockquote{font-size:1.4em;line-height:1.35;margin:32px 0;padding-left:22px;border-left:3px solid var(--red)}
+video{max-width:520px;margin:auto}footer{margin-top:62px;border-top:1px solid var(--ink);border-bottom:0}
+@media(max-width:630px){body{font-size:18px}header,footer{font-size:13px}.tag{margin-top:35px}.bar span{font-size:10px;letter-spacing:.03em}button{padding:7px 10px}.pair img{aspect-ratio:.86}.pair b{bottom:6px;left:6px;font-size:11px}.strip{gap:2px}table{font-size:14px}td{padding:12px 3px}}
+.stages{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px 10px}
+.stages a{grid-column:span 3;font:600 clamp(14px,1.55vw,16px)/1.35 system-ui;text-decoration:none}
+.stages a:nth-child(-n+3){grid-column:span 4}
+.stages img{aspect-ratio:1;object-fit:cover;margin-bottom:9px}
+.stages b{font:600 14px Consolas,monospace;color:var(--red);margin-right:8px}
+.stages a:is(:hover,:focus-visible) img{outline:2px solid var(--red)}
+@media(max-width:870px){.stages b{display:block;margin-bottom:3px}}
+@media(max-width:680px){.stages{gap:16px 6px}.stages a{grid-column:span 6;font-size:13px}.stages img{margin-bottom:6px}.bar{flex-wrap:wrap}}
+article{counter-reset:chapter}
+h2{counter-increment:chapter;scroll-margin-top:24px}
+h2::before{content:counter(chapter,decimal-leading-zero) '  /  06';display:block;font:600 13px Consolas,monospace;letter-spacing:.1em;color:var(--red);margin-bottom:14px}
+h3{font-size:26px;line-height:1.2;margin:34px 0 14px}
+.flow{padding:21px;background:#f1eee5;margin:28px 0;font:15px/1.45 system-ui}
+.flow strong{display:block;color:var(--red);margin-bottom:14px}
+.flow ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:0;padding:0;list-style:none}
+.flow li{position:relative;display:grid;place-items:center;background:var(--paper);border:1px solid #d5cdbd;text-align:center;padding:12px 6px}
+.flow li:not(:last-child)::after{content:'→';position:absolute;left:100%;width:24px;color:var(--red)}
+.flow li:nth-child(3):not(:last-child)::after{content:'↓';top:100%;left:calc(50% - 12px)}
+.flow li:nth-child(4){grid-area:2/3}
+.flow li:nth-child(5){grid-area:2/2}
+.flow li:nth-child(6){grid-area:2/1}
+.flow li:nth-child(4)::after,.flow li:nth-child(5)::after{content:'←';left:auto;right:100%}
+.flow figcaption{margin-bottom:0}
+.improved{background:#e5eee8}.improved strong,.improved li::after{color:#235548!important}
+.improved li{border-color:#b9c9bf}
+@media(max-width:540px){.flow ol{display:flex;flex-direction:column}.flow li:not(:last-child)::after{content:'↓';top:100%;left:calc(50% - 12px)}}
+.comparison{display:grid;grid-template-columns: minmax(0, 47fr) minmax(0, 53fr);align-items:center;gap:clamp(18px,3vw,34px);border-block:1px solid var(--line);padding:24px 0;margin:30px 0}
+.comparison video{aspect-ratio:9/16;height:auto;max-width:304px;border-radius:5px;background:#eeeae4}
+.comparison figcaption{margin:0;color:var(--ink);font:18px/1.5 Georgia,serif}
+.comparison h3{margin:10px 0 16px;letter-spacing:-.025em}
+.comparison .tag{margin:0}
+.comparison .source{font:14px/1.5 system-ui;color:#515e59}
+.comparison button{display:block;color:white;background:var(--ink);margin:18px 0;padding:10px 16px}
+.comparison button:hover{background:#36514a}
+.comparison button[hidden]{display:none}
+@media(max-width:600px){.comparison{grid-template-columns:1fr}.comparison video{max-width:min(100%,34vh)}.comparison h3{margin:6px 0 10px}}
+.portrait-study{width:min(92vw,1060px);position:relative;left:50%;transform:translateX(-50%);margin:30px 0}
+.portrait-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px}
+.portrait-row a{font:600 14px/1.4 system-ui;text-decoration:none}
+.portrait-row span{display:block;aspect-ratio:1;overflow:hidden;margin-bottom:8px}
+.portrait-row a:hover span,.portrait-row a:focus-visible span{outline:2px solid var(--red)}
+.portrait-row b{color:var(--red);margin-right:5px;font:600 14px Consolas,monospace}
+.portrait-row .illustration{transform:scale(1.54);transform-origin:50% 0}
+.portrait-study figcaption{max-width:685px;margin:16px auto 0}
+.exchange{border-block:1px solid var(--line);margin:24px 0;font:15px/1.5 system-ui}
+.exchange summary{padding:14px 0;color:var(--red);cursor:pointer;font-weight:600}
+.exchange img{height:auto;margin-bottom:16px}
+@media(max-width:760px){.portrait-row{grid-template-columns:repeat(2,minmax(0,1fr))}.portrait-row a{font-size:13px}}
+.languages{display:flex;align-items:center;gap:12px;font:500 14px/1.6 system-ui}
+.languages [aria-current]{color:var(--red);font-weight:700}
+.languages a{padding:5px 0}
+header,footer{flex-wrap:wrap}
+header .languages{margin-left:auto;border-right:1px solid var(--line);padding-right:18px;margin-right:6px}
+@media(max-width:500px){header,footer,.languages{gap:8px;font-size:13px}header b{font-size:16px}header b::before{font-size:18px;margin-right:5px}header .languages{padding-right:8px;margin-right:0}}
+body{font:18px/1.94 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;line-break:strict}
+h1,h2,h3,blockquote{font-family:"Songti SC","Noto Serif CJK SC","SimSun",serif;letter-spacing:0;line-height:1.42}
+h1{font-size:clamp(32px,5vw,58px);font-weight:600;max-width:970px;line-height:1.32}
+h2{font-size:clamp(26px,3vw,34px);font-weight:600}
+h3{font-size:23px}
+.dek,.comparison figcaption,figcaption,.flow,blockquote{line-height:1.75}
+.comparison figcaption{font-family:inherit}
+@media(max-width:630px){body{font-size:17px}blockquote{font-size:1.24em}.stages a{font-size:12px}.portrait-row b{display:block}}
+</style>
+<header id="top"><b>zpxiaomi</b><nav class="languages" aria-label="切换语言"><a lang="en" hreflang="en" href="index.html">English</a><span lang="zh-Hans" aria-current="page">简体中文</span></nav><a href="https://github.com/zpxiaomi">GitHub ↗</a></header>
+<main><article>
+<div class="tag">实践笔记 01 &nbsp; / &nbsp; 智能体的自我验证</div>
+<h1>给我家猫做 3D 模型时，我学会了让 AI 自己找错</h1>
+<p class="dek">我问 AI，为什么一张动漫插画比它做的 3D 模型更像我家猫？它发现了一个连我都没注意到的比例。后来又改了十几个版本，我才知道，想一直保住这份神似有多难。</p>
+<figure id="milestones">
+<div class="bar"><span>七个版本的 Lino</span></div>
+<div class="stages">
+<a href="lino/v1-front.webp"><img src="lino/v1-front.webp" alt="V1 正面"><b>V1</b> 第一次尝试</a>
+<a href="lino/v3-front.webp"><img src="lino/v3-front.webp" alt="V3 正面"><b>V3</b> 看插画之前</a>
+<a href="lino/v4-front.webp"><img src="lino/v4-front.webp" alt="V4 正面"><b>V4</b> 看插画之后</a>
+<a href="lino/v10-front.webp"><img src="lino/v10-front.webp" alt="V10 正面"><b>V10</b> 我留下的一版</a>
+<a href="lino/v11-front.webp"><img src="lino/v11-front.webp" alt="V11 正面"><b>V11</b> 为什么要回退</a>
+<a href="lino/v15-front.webp"><img src="lino/v15-front.webp" alt="V15 正面"><b>V15</b> 用上五张参考图</a>
+<a href="lino/v16-front.webp"><img src="lino/v16-front.webp" alt="V16 正面"><b>V16</b> 检查面部深度后</a>
+</div>
+<figcaption>看看 V3 和 V4。我给智能体看了一张 Lino 的动漫画像，它把鼻子往上挪了挪，离眼睛近了一点。就是从这一版开始，我一眼认出了我家猫。点图可看大图。</figcaption>
+</figure>
+<section>
+<h2 id="challenge">最先进的模型，能一次就做出 Lino 吗？</h2>
+<p>至少我用的这个没能做到。我见过 AI 建出像模像样的城市、汽车和飞机。轮到我家这只猫，却得一遍遍返工。</p>
+<p>越是熟悉的脸，越经不起一点偏差。人是这样，猫也一样。街景里有扇窗户装错了位置，我大概看不出来。可 Lino 的嘴角只要再往上翘一点，我就会纳闷，我家英短怎么冲我笑起来了？</p>
+<p>能不能只交代一次需求，就让智能体自己把活干完，交出来的东西直接能用？我在 X 上看到的一段对比视频，能让人直观地感受到这件事有多难。</p>
+<figure class="comparison">
+<video id="tabby" controls playsinline muted preload="metadata" width="1080" height="1920" poster="lino/comparison-poster.webp" src="lino/comparison.mp4" aria-label="同一只坐着的虎斑猫，三个 3D 重建结果上下排列" aria-describedby="tabby-description"></video>
+<figcaption>
+<div class="tag">视频 &nbsp; / &nbsp; 21 秒</div>
+<h3>同一只虎斑猫，三种结果</h3>
+<p id="tabby-description">留意最后五秒。参考照片里的猫明明坐着，三个模型里却有两个让它站了起来。就算只看正面，眼距和口鼻的形状也让三只猫的神情大不相同。</p>
+<p>我觉得最上方标着 Astra 的那个最像。正面看，我能认出那只猫。头一转过去，我就有点犹豫了。</p>
+<button id="watch-final" type="button" aria-controls="tabby" hidden>▶ &nbsp;播放最后 5 秒</button>
+<div class="source">视频来自 X 上的 <a href="https://x.com/Lumesssss/status/2130421958408044773">@Lumesssss ↗</a>。作者说给三个模型的任务相同，具体各试了几次就不清楚了。</div>
+</figcaption>
+</figure>
+<p>我原以为自己占了个便宜。手机相册里全是 Lino，仰头看我的、趴着犯懒的、冲我喵喵叫的。一张照片看不清的地方，这么多照片和视频总该能补齐吧？</p>
+<p>我想做一只绑好骨骼的 3D 猫，将来能放进游戏里，或者做成一款可以撸猫的应用。智能体用 Blender 建好模型后，我就能在 Three.js 里转着看他，还能点一下摸摸他，看他把眼睛闭上。</p>
+<p>看了 V1，我一眼就知道得重来。可<strong>智能体怎么知道，下一版到底有没有变好？</strong></p>
+</section>
+<section>
+<h2 id="feedback">为什么一幅画反倒更像 Lino？</h2>
+<p>说实话，我觉得 V1 挺丑的。眼睛又大，间距又宽，配上那一点笑意，活脱脱一张傻乐的脸。我实在看不出哪里像 Lino。</p>
+<p>我又发了一些照片，让智能体再抠抠细节。到 V3，眼距收窄了，毛发也好看了不少。这时我翻出一张 Lino 的动漫画像。画里省掉了那么多细节，我却一眼就认出了他。</p>
+<p>我把画发给智能体，问了它一个问题。下面是当时的大意。</p>
+<blockquote>这张画明明简化了这么多，为什么看起来比你做的 3D 模型更像 Lino？你能找出自己漏掉了什么，再改改这张脸吗？</blockquote>
+<figure class="portrait-study">
+<div class="portrait-row">
+<a href="lino/v1-front.webp"><span><img src="lino/v1-front.webp" alt="第一版眼睛大、眼距宽，嘴角微微上扬"></span><b>V1</b> 第一次尝试</a>
+<a href="lino/v3-front.webp"><span><img src="lino/v3-front.webp" alt="看到插画前的最后一版，眼距收窄，鼻子偏低"></span><b>V3</b> 参考插画前</a>
+<a href="lino/lino-anime.jpg"><span><img class="illustration" src="lino/lino-anime.jpg" alt="动漫画像的脸部特写。点开可看 Lino 用尾巴围住爪子的全身坐姿。"></span><b>参考图</b> 动漫版 Lino</a>
+<a href="lino/v4-front.webp"><span><img src="lino/v4-front.webp" alt="鼻子上移，胡须垫更明显，眼神更亮"></span><b>V4</b> 参考插画后</a>
+</div>
+<figcaption>对比 V3、插画和 V4，留意眼睛到粉色鼻头的距离。三张 Blender 渲染图用的是同一个机位。点插画可以看全身像。</figcaption>
+</figure>
+<p>我一直盯着两只眼睛离得有多远。<strong>智能体却把眼距当成了一把尺子。</strong></p>
+<p>它估算了一下，在上一版渲染图里，眼睛到鼻子的垂直距离大约是眼距的 <strong>62%</strong>，画里只有 <strong>38%</strong>。后者也更接近一张从低处仰拍 Lino 的照片。拍摄角度会影响这个比例。即便如此，智能体也有了一个可以验证的猜想。把鼻子往上挪一点，会不会更像？</p>
+<details class="exchange">
+<summary>展开查看当时关于脸部比例的对话（英文）</summary>
+<a href="lino/anime-exchange.png"><img src="lino/anime-exchange.png" width="791" height="783" loading="lazy" alt="英文聊天截图。我问为什么插画更像 Lino，智能体估算了两个比例，抬高了鼻子，还检查了侧脸和闭眼的效果。"></a>
+</details>
+<p>到了 V4，智能体把鼻子往上移，让两侧的胡须垫更饱满，眼睛里的高光也亮了一点。对，就是他。我终于能想象，动画版的 Lino 在家里跟着我走来走去是什么样了。</p>
+<p>这是第一次突破。我早就知道哪张脸像 Lino，却说不清为什么。我给智能体看了一张更喜欢的画，请它解释原因，也就给了它一个反过来审视自己作品的切入点。它自己找出了该检查的比例，我来判断改完像不像。</p>
+<h3>那股神情又是怎么改没的</h3>
+<p>从 V4 一路改到 V10，我们都以这张脸为基础，调整毛发和发腮的饱满程度，尽量保留我喜欢的那种睁着大眼睛、神情柔和的样子。</p>
+<p>后来我的要求更具体了。我想让虹膜的蓝色更明显，嘴角也别那么翘。V11 两条都做到了，可我怎么看都觉得他一脸严肃。于是我回退到了 V10。</p>
+<figure><div class="pair">
+<div><img src="lino/v10-front.webp" alt="V10 的瞳孔较大，嘴角略弯"><b>V10</b></div>
+<div><img src="lino/v11-front.webp" alt="V11 露出了更多蓝色虹膜，嘴角更平"><b>V11</b></div>
+</div><figcaption>右边的 V11 满足了我一条条提的要求。可一眼看过去，还是左边的 V10 更像 Lino。</figcaption></figure>
+</section>
+<section>
+<h2 id="judge">换个模型会更好吗？</h2>
+<p>我还请 Gemini 评过这个模型。用另一个大语言模型来评价智能体的输出，这种做法叫 <em>LLM-as-judge</em>。我希望换双眼睛，能看出那些我说不清的地方。</p>
+<p>可问题来了。评审模型看得出 Lino 在室内拍出来的眼睛几乎是黑的，也能建议多露一点蓝色。多露多少呢？改到哪一步，眼神里的温柔就没了？我给了智能体一个调整的方向，却没告诉它什么时候该停。</p>
+<p>有一次，我和太太一起看两张渲染图。她觉得毛发更蓬松的那张像 Lino，我觉得另一张更接近他毛发下面真实的脸型。我们俩看的是同一只猫的不同层次。</p>
+<p>从正面看，收窄头骨和把毛剪短都能让脸显瘦。一转头，差别就出来了。只看一张正脸，智能体有很多办法能满足我的要求，同时把 Lino 的神韵改没。</p>
+<p>我没法分清 Gemini 的评价、我自己的要求和智能体的具体实现各占多大影响。我能确定的是，多了一份文字点评，智能体还是得猜该动哪里，又该保住哪里。</p>
+<h3 id="opus">这次我让 Claude 亲自来做这张脸</h3>
+<p>我觉得 Claude Opus 5.6 的 3D 建模能力可能更强，想看看它会怎么做。我给了它大量 Lino 的照片和视频。它先做出了 V12，又做了一版 V13 草稿。</p>
+<figure class="portrait-study">
+<a href="lino/opus-comparison.png"><img src="lino/opus-comparison.png" width="1316" height="920" style="height:auto" loading="lazy" alt="上排是低头的 Lino、戴着一圈黄色花瓣的 Lino 和 V13 的斜侧面，下排是 V11、V12 和 V13 的正面。"></a>
+<figcaption>这是当时的对比图。下排从左到右依次是 V11 和 Opus 的两次尝试。截图时用的是 V12，V13 一直停留在草稿阶段。<a href="lino/v13-draft.png">放大看 V13 的两个角度</a>。</figcaption>
+</figure>
+<p>在我看来，越改越不像了。V12 的整张脸上，最抢眼的就是那双眼睛。到 V13，瞳孔几乎占满了虹膜，嘴巴只剩一条向下撇的细线。我还是喜欢 V10。</p>
+<p>看看上面两张真猫的照片。Lino 的眼睛到底睁多大？一张里他低着头，眼睛都快眯上了。另一张里他睁大眼睛直直地看着我。两种神情我都熟悉，可我究竟想让智能体还原哪一种？</p>
+<p>这些照片拍摄的时间、机位高低和距离都不一样。有些拍糊了，有些离得太远，连眼睑的边缘都看不清。我怀疑自己反倒给智能体出了道难题。画面里那些差异，多少来自脸型，多少来自表情，又有多少只是拍摄角度造成的？换了模型，这个问题依然存在。</p>
+</section>
+<section>
+<h2 id="verification">我的相册里到底缺了什么？</h2>
+<p>我没急着再发一批照片，先问了智能体一个早就该问的问题。</p>
+<blockquote>要把 Lino 的脸做得更像，你还需要什么样的照片或视频？</blockquote>
+<p>它想要一张清晰的正脸照，镜头和猫的眼睛齐平，还要从左右两边拍摄同一只猫。最好在相机移动的过程中，猫的表情也保持不变。</p>
+<p>这事你去跟猫商量商量。我趴下来和 Lino 平视倒是容易。要我绕着他走一圈，他还一直摆好姿势不动，那就难了。</p>
+<p>我让智能体生成一张示例图，看看它说的“正面、平视”到底是什么样。看到图的那一刻，我的反应和看到那张动漫画像时一模一样。这不就是 Lino 吗？</p>
+<p>我突然想到，<strong>为什么不直接用这张示例图呢？</strong>我让智能体调用图像生成模型，把其他角度也画出来，先把整套图给我看，等我看完再动 3D 模型。</p>
+<h3 id="synthetic-data">五张画像，成了我的合成数据集</h3>
+<p>看着这一排图，我问了自己两个问题。每张图里的猫，我都能认出是 Lino 吗？连起来看，像不像同一只猫在转头？正脸画得再漂亮，如果头一转，嘴巴突然往前凸出一截，那也很难拿来做对照。</p>
+<figure class="wide"><div class="strip">
+<img src="lino/04-left90.webp" alt="生成的左侧面"><img src="lino/02-left45.webp" alt="生成的左前方视角"><img src="lino/01-front.webp" alt="生成的正面"><img src="lino/03-right45.webp" alt="生成的右前方视角"><img src="lino/05-right90.webp" alt="生成的右侧面">
+</div><figcaption>这是我看过后选定的五张生成图。顺着眼睛看到鼻尖，留意这条线在转头时怎么变化。</figcaption></figure>
+<p>最让我意外的是，检查下一次修改时，这五张图比我满相册的真猫照片都好用。因为我已经选定了想要的神情，智能体可以把新渲染图和对应角度的画像直接放在一起比，不用每次都猜，我想要的是睡眼惺忪的 Lino，还是精神十足的 Lino。</p>
+<p>这就是我用<strong>合成数据做验证</strong>的方式。判断像不像，我依然得靠真实的照片和视频。图像模型完全可能凭空画出一套彼此吻合的侧脸，所以画像只用来确定视觉目标，具体尺寸还得在 3D 模型上量。</p>
+<h3>怎样把 V4 的突破变成每次都能做的检查</h3>
+<figure class="flow">
+<strong>早期流程 · 改一版，看一版</strong>
+<ol><li>生成模型</li><li>查看渲染图</li><li>用文字描述要改的地方</li></ol>
+<figcaption>↺ 智能体根据最新的反馈再做一版。每次改完，都得靠我发现哪里又不像了。</figcaption>
+</figure>
+<figure class="flow improved">
+<strong>改进后的流程 · 每一版都用同一套方法检查</strong>
+<ol><li>生成模型</li><li>从固定机位渲染</li><li>与我确认过的画像对照</li><li>测量疑似有问题的部位</li><li>修改网格</li><li>重新渲染并测试骨骼绑定</li></ol>
+<figcaption>↺ 第一轮比较前，我先审核生成的画像。每轮修改后，我再对照上一版，决定这次改动要不要保留。</figcaption>
+</figure>
+<p>生成图的角度只能做到大致吻合。用 Blender 渲染各个版本时，我们把机位、光照和姿势都固定下来。这样一对比，就能看清这次到底改了哪里。</p>
+</section>
+<section>
+<h2 id="evidence">眼角旁边，藏着一个可以量出来的问题</h2>
+<p>每个角度，智能体都把旧版渲染图、对应的参考图和新版渲染图并排放好。这下我终于能指出具体哪里不对了。V15 的眼神有点呆，脸中间像是被两边的脸颊夹得凹了进去。</p>
+<p>这是两个问题。眼神呆不呆，是我对表情的主观判断。第二个问题却可以实测。眼睛周围的表面真的往后退了吗？</p>
+<p>智能体让头部保持中性姿势，把脸颊饱满度设为 70%，再从正面向头部网格发射一组平行射线。每条射线的横坐标和高度固定，记录它第一次碰到皮肤的位置。这样就能绕开毛发的遮挡，比较不同版本里同一位置的深度。</p>
+<figure>
+<table aria-label="模型皮肤表面的前向位置，单位为毫米">
+<thead><tr><th>采样点</th><th>V10</th><th>V15</th><th>V16</th></tr></thead>
+<tbody><tr><td>外眼角旁</td><td>302</td><td>288</td><td>299</td></tr>
+<tr><td>眼睛下方</td><td>308</td><td>299</td><td>313</td></tr></tbody>
+</table>
+<figcaption>表中记录的是皮肤表面在前后方向上的位置，单位为毫米，已取整。数值越大，离镜头越近。两处采样点在 Blender 中的（X，Z）坐标分别为（60，290）和（40，265）毫米。所有数值均来自数字模型。</figcaption>
+</figure>
+<p>外眼角旁边的皮肤表面，竟然后退了 <strong>14 毫米</strong>。再往耳朵方向挪一点，脸颊反倒凸到了它前面。难怪从斜侧面看，那里会有一道折痕。</p>
+<figure><div class="pair">
+<div><img src="lino/v15-turn.webp" alt="V15 斜侧面"><b>V15</b></div>
+<div><img src="lino/v16-turn.webp" alt="V16 斜侧面"><b>V16</b></div>
+</div><figcaption>机位、光照和脸颊饱满度都相同。沿着下眼睑往嘴边看，注意这段轮廓的变化。</figcaption></figure>
+<p>智能体重新修整了眼窝到脸颊的过渡，让胡须根部和毛发跟着皮肤一起移动。到了 V16，第一个点往前移回了 11 毫米。第二个点甚至比 V10 还靠前 5 毫米。我转着看了看，更喜欢这条新轮廓，就保留了这次改动。要是非得把数字调回原样，反而会弄巧成拙。</p>
+<h3>数字回答不了的问题</h3>
+<p>量深度没法告诉我，Lino 看上去有没有好奇心。为了找回那股神情，智能体把瞳孔放大，保留一圈蓝色虹膜，调整眼睛里的高光，又改了待机动画的节奏。先是一只耳朵转了一下，目光跟过去，然后脑袋才微微一歪。</p>
+<figure><video controls loop muted playsinline preload="none" poster="lino/v16-front.webp" src="lino/idle.mp4" aria-label="Lino 转动耳朵，歪头，眨眼"></video>
+<figcaption>这是用 Blender 渲染的四秒待机动画。从侧面看，我还能看到头和脖子交界处的一道接缝。</figcaption></figure>
+<p>我觉得这样更好看，这个判断由我来做。另一些问题则有明确的通过标准。骨架还是原来的 35 根骨骼吗？另外九段动画有没有变？张嘴的时候，上下嘴唇会不会穿模？</p>
+<p>完整版和轻量版各跑了十段动画，每个版本共检查 1,213 帧。自动化检查覆盖了动画首尾循环衔接和离地间隙，另外还单独检查了喵叫动画中的三帧口型。改颈部毛发时，检查还发现脖子以外的区域也意外出现了明暗变化。我们修正导出过程，又把检查跑了一遍。</p>
+</section>
+<section>
+<h2 id="beyond">从一只猫说到智能体</h2>
+<p>Claude Code 的创造者 Boris Cherny <a href="https://x.com/bcherny/status/2007179861115511237">曾估计</a>，如果让 Claude 有办法验证自己的工作，最终成果的质量可以达到原来的两到三倍。</p>
+<p>我说不清“比原来更像 Lino 一倍”到底意味着什么。但有了验证手段，智能体就能从我一句“脸凹进去了”出发，找到眼角旁那 14 毫米的偏移，再量出下一版修回了多少。</p>
+<p>软件工程里也有类似的“相册难题”。GitHub 上可能存着好几年的代码，却偏偏缺了一个能证明某个 bug 修好了的测试。</p>
+<p><a href="https://arxiv.org/pdf/2504.07164#page=3">R2E-Gym</a> 的研究者遇到缺少配套测试的修复提交时，会生成测试，在修复前后的代码上各跑一遍。有用的测试得在修复前失败、修复后通过。这样，一次真实的代码改动就成了编程智能体可以拿来练习的任务。</p>
+<p>在 <a href="https://arxiv.org/abs/2505.03335">Absolute Zero</a> 这项强化学习研究中，模型自己出编程题，再自己尝试解题。研究者通过运行代码，既检查题目是否成立，也验证答案是否正确。这些检查结果就成了训练信号。</p>
+<p>研究者用合成数据训练模型，我用它评估 3D 模型。对我来说，审核参考图这一步得亲自来。假如我选定的五张图彼此一致，画的却是另一只猫，那智能体完全可能每次对照都做得更好，最后却离 Lino 越来越远。</p>
+<p>下次再想给智能体塞更多材料时，我会先问那个帮我走出 V13 困局的问题。</p>
+<blockquote>你现在还有哪些地方是在猜？给你什么，能让你验证自己的猜测？</blockquote>
+<h3>如果让我设计一个智能体平台</h3>
+<p><strong>让人能审核生成的参考材料。</strong>智能体可以提出还缺哪些示例或测试。在它用这些材料评价自己之前，先让我看到它们是怎么经过验证的。修 bug 时，我想先确认旧代码确实通不过新测试。给 Lino 建模时，我想一次看到五张画像。</p>
+<p><strong>保留随时能恢复的基准版本。</strong>把上一次验收通过的结果、输入和评估设置一起存下来。V10 的价值就在于，我们随时可以调出来重新渲染，和后来的版本放在一起量。</p>
+<p><strong>让检查结果能帮忙定位问题。</strong>给个很低的相似度分数，只能告诉我一件早就知道的事。两处深度采样却能告诉智能体该从哪里查起。我希望检查失败时，系统能给出足够定位问题的最少信息，比如一个对不上的字段、一条能复现错误的输入，或一对机位相同的渲染图。</p>
+<p><strong>明确下一步由谁来做。</strong>动画循环接不上，就应该拦下这次修改。局部几何形状有偏差，可以让智能体再试一轮。要在更准确的眼睛颜色和更熟悉的神情之间取舍，就把两版并排摆好，请认识这只猫的人来选。</p>
+<p>假设有个智能体在迁移报表系统。我会给它一份固定的输入快照和上一份验收通过的报表。如果销售总额对得上，某个地区的销售额却少了一半，我希望检查程序能返回地区名称和几笔缺失的交易编号。智能体可以顺着这些线索检查表连接时漏掉了哪些记录。如果差异源于业务上重新划分了地区，那就交还给报表负责人来判断。</p>
+<h3>我会怎么验证这个想法</h3>
+<p>我目前的假设是，具体、可观察的检查能帮智能体自己纠错。这次经历让我有了进一步验证它的理由。不过我同时改了参考图、模型几何形状和动画，没法单独算出验证环节贡献了多少。</p>
+<p>下一次，我想从同一个 3D 模型出发，给三组实验相同的文字反馈。第一组只拿到文字反馈，另外两组还会拿到相同的渲染和测量工具。其中一组用五张尽量匹配目标角度的真实照片，另一组用我审核过的五张合成画像。</p>
+<p>然后我会选一个三组都没见过的角度，分别渲染结果，隐藏版本号，请熟悉 Lino 的人挑出最像的一张。我尤其好奇，精心挑过的五张真照片，会不会也一样好用？</p>
+<p>如果改进验证方法，智能体在什么情况下能更好地发现并改正自己的错误？这就是我想在这里继续探索的问题。</p>
+</section></article></main>
+<footer><span>zpxiaomi &nbsp; / &nbsp; 实践笔记</span><nav class="languages" aria-label="切换语言"><a lang="en" hreflang="en" href="index.html">English</a><span lang="zh-Hans" aria-current="page">简体中文</span></nav><a href="#top">回到顶部 ↑</a></footer>
+<script>
+const tabby=document.getElementById('tabby');
+const watchFinal=document.getElementById('watch-final');
+watchFinal.hidden=false;
+watchFinal.onclick=()=>{
+  tabby.currentTime=16;
+  tabby.play().catch(()=>tabby.focus());
+};
+</script>
+</html>
