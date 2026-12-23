@@ -248,11 +248,18 @@ header .languages{margin-left:auto;border-right:1px solid var(--line);padding-ri
 <p><strong>A check that helps locate the failure.</strong> A low resemblance score would have told me what I already knew. The two depth samples told the agent where to investigate. I’d want a failed check to return the smallest useful piece of evidence, such as a mismatched field, a failing input or a pair of aligned renders.</p>
 <p><strong>A decision about what happens next.</strong> A broken animation loop should block the edit. A local geometry discrepancy can justify another attempt. A trade-off between a more accurate eye colour and a familiar expression deserves a side-by-side review by the person who knows the cat.</p>
 <p>Consider an agent migrating a reporting pipeline. I’d give it a fixed input snapshot and the last accepted report. If the total matched but one region lost half its sales, I’d want the checker to return the affected region and a few missing transaction IDs. The agent could then inspect the join that dropped those records. If the discrepancy came from a change in how the business defines a region, I’d bring that decision back to the report owner.</p>
-<h3>How I’d test the idea</h3>
-<p>My working hypothesis is that concrete, observable checks help agents correct their own mistakes. This project gave me a reason to test it. I changed the references, geometry and animation together, so I can’t isolate the effect of verification alone.</p>
-<p>I’d start three runs from the same 3D model with the same written feedback. One would get the feedback alone. The other two would also get the same rendering and measurement tools. I’d give one five real photos, chosen to match the angles as closely as possible, and the other the five approved synthetic portraits.</p>
-<p>Then I’d render all three results from an angle none of the runs had seen. I’d ask people who know Lino to pick the closest likeness without seeing the version labels. I’m particularly curious whether five carefully chosen real photos would work just as well.</p>
-<p>That’s the question I want to keep exploring here. When does a better way to check the work help an agent correct its own mistakes?</p>
+<h3>What Lino taught me about building AI agents</h3>
+<p>I started this project trying to create a digital version of my cat. I ended up learning something much broader about building AI agents.</p>
+<p>More context didn’t guarantee better results. Switching to a model I thought was stronger didn’t solve the problem either. The biggest improvements came when I gave the agent a way to recognise its own mistakes.</p>
+<p>Three lessons stayed with me.</p>
+<ul>
+<li><p><strong>Guide self-critique.</strong> I could tell that the drawing looked more like Lino long before I could explain why. Asking the agent to explain the difference helped it spot the proportion I’d missed.</p></li>
+<li><p><strong>Generate the evidence you need.</strong> Five synthetic portraits I’d reviewed gave the agent a consistent visual target that was hard to capture with a camera.</p></li>
+<li><p><strong>Build verification into the workflow.</strong> Give the agent observable criteria, checks it can repeat and a baseline it can return to. Keeping V10 let us measure what had changed beside Lino’s eye.</p></li>
+</ul>
+<p>I still believe more capable models will make a difference. But this experience convinced me that verification deserves as much engineering attention as generation itself.</p>
+<p><strong>The better an agent can recognise its own mistakes, the more confidently we can let it work autonomously.</strong></p>
+<p>That’s the direction I want to explore further in my work on agentic platforms.</p>
 </section></article></main>
 <footer><span>zpxiaomi &nbsp; / &nbsp; Field notes</span><nav class="languages" aria-label="Language"><span lang="en" aria-current="page">English</span><a lang="zh-Hans" hreflang="zh-Hans" href="zh.html">简体中文</a></nav><a href="#top">Back to top ↑</a></footer>
 <script>
